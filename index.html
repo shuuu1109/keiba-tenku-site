@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font: 14px/1.5 system-ui, sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>競馬天空</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* レイアウト：1列の縦積み。表紙は日付ごとの「予想・結果」の札、各日の画面はまとめ→レース札（タップで全馬） */
+:root {
+  --bg: #f3f5f1; --surface: #ffffff; --ink: #17201b; --muted: #5d6a62; --line: #dbe2da;
+  --turf: #1d6843; --turf-soft: #e1efe6; --danger: #b13a2d; --danger-soft: #f7e5e1; --gold: #8a6512;
+  --display: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1411; --surface: #161f1a; --ink: #e6ece7; --muted: #9ba89f; --line: #28332c;
+  --turf: #62c48f; --turf-soft: #183225; --danger: #f07d6f; --danger-soft: #3a1e1a; --gold: #d9b15a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1411; --surface: #161f1a; --ink: #e6ece7; --muted: #9ba89f; --line: #28332c;
+  --turf: #62c48f; --turf-soft: #183225; --danger: #f07d6f; --danger-soft: #3a1e1a; --gold: #d9b15a; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+a { color: var(--turf); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--turf); outline-offset: 2px; }
+.num { font-family: var(--num); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.3; }
+
+/* 上の帯 */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; align-items: center; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--display); font-weight: 900; font-size: 20px; letter-spacing: .04em; text-decoration: none; color: var(--ink); }
+.brand small { font-weight: 500; font-size: 12px; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+.bar .back { text-decoration: none; font-size: 14px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); white-space: nowrap; }
+.bar .ttl { font-family: var(--display); font-weight: 700; font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 表紙 */
+.days { display: flex; flex-direction: column; gap: 12px; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center; }
+.day .date { font-family: var(--display); font-weight: 900; font-size: 30px; line-height: 1; grid-row: span 2; }
+.day .date span { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 6px; }
+.day .venues { font-size: 13px; color: var(--muted); }
+.day .links { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { display: inline-flex; flex-direction: column; text-decoration: none; border-radius: 8px; padding: 8px 14px; min-width: 120px;
+  border: 1px solid var(--line); color: var(--ink); background: var(--bg); }
+.pill b { font-family: var(--display); font-size: 16px; }
+.pill small { font-size: 12px; color: var(--muted); }
+.pill.yoso { border-color: var(--turf); }
+.pill.yoso b { color: var(--turf); }
+.pill.kekka b { color: var(--gold); }
+.pill.off { opacity: .55; pointer-events: none; }
+.foot { font-size: 12px; color: var(--muted); }
+
+/* まとめ */
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+.sum { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .sum { grid-template-columns: 1fr; } }
+.sum section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.sum h2 { font-size: 15px; margin-bottom: 6px; }
+.sum ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.sum li a { text-decoration: none; color: var(--ink); display: flex; gap: 8px; align-items: baseline; }
+.tag { font-family: var(--num); font-size: 12px; color: var(--muted); min-width: 52px; }
+.lbl-long { color: var(--turf); } .lbl-danger { color: var(--danger); }
+
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button { border: 1px solid var(--line); background: var(--surface); padding: 5px 14px; border-radius: 999px; cursor: pointer; font-size: 14px; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* レース札 */
+.races { display: flex; flex-direction: column; gap: 10px; }
+details.race { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; scroll-margin-top: 70px; }
+details.race > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+details.race > summary::-webkit-details-marker { display: none; }
+.rhead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.rno { font-family: var(--num); font-weight: 600; font-size: 13px; background: var(--ink); color: var(--bg); padding: 1px 8px; border-radius: 4px; }
+.rname { font-family: var(--display); font-weight: 700; font-size: 17px; }
+.rcond { font-size: 12px; color: var(--muted); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 13px; border-radius: 6px; padding: 2px 8px; }
+.chip.long { background: var(--turf-soft); color: var(--turf); }
+.chip.danger { background: var(--danger-soft); color: var(--danger); }
+.chip.none { color: var(--muted); padding-left: 0; }
+.chev { font-size: 12px; color: var(--muted); }
+details.race[open] .chev::after { content: "閉じる"; } details.race:not([open]) .chev::after { content: "全馬の点数を見る"; }
+.rbody { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+
+.card { border: 1px solid var(--line); border-left: 4px solid var(--turf); border-radius: 8px; padding: 10px 12px; }
+.card.danger { border-left-color: var(--danger); }
+.card .who { font-family: var(--display); font-weight: 700; font-size: 16px; }
+.card .meta { font-size: 13px; color: var(--muted); }
+.card h4 { font-size: 12px; margin: 8px 0 2px; letter-spacing: .04em; }
+.card ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.pt { font-family: var(--num); font-size: 12px; color: var(--muted); }
+
+.sortbar { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.sortbar button { border: 1px solid var(--line); background: var(--bg); padding: 2px 10px; border-radius: 999px; cursor: pointer; font-size: 13px; }
+.sortbar button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+.horses { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+details.horse { border-bottom: 1px solid var(--line); }
+details.horse > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 2.2em 1fr 3.6em 3.4em; gap: 8px; padding: 8px 2px; align-items: center; }
+details.horse > summary::-webkit-details-marker { display: none; }
+details.horse.long > summary { background: var(--turf-soft); }
+details.horse.danger > summary { background: var(--danger-soft); }
+.hno { font-family: var(--num); text-align: center; font-weight: 600; }
+.hname { font-weight: 700; min-width: 0; }
+.hname small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hpop { font-size: 12px; color: var(--muted); text-align: right; }
+.hpt { font-family: var(--num); font-weight: 600; text-align: right; font-size: 16px; }
+.hdetail { padding: 4px 8px 10px 2.8em; font-size: 13px; }
+.hdetail ul { margin: 0; padding-left: 16px; }
+.plus { color: var(--turf); } .minus { color: var(--danger); } .zero { color: var(--muted); }
+
+/* 結果 */
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.kpi .k { font-size: 13px; font-weight: 700; }
+.kpi .big { font-family: var(--display); font-weight: 900; font-size: 26px; line-height: 1.2; }
+.kpi .s { font-size: 12px; color: var(--muted); }
+.kpi.long .big { color: var(--turf); } .kpi.danger .big { color: var(--danger); } .kpi.score .big { color: var(--gold); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.panel h2 { font-size: 16px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+td.n { font-family: var(--num); text-align: right; white-space: nowrap; }
+.hit { color: var(--turf); font-weight: 700; } .bad { color: var(--danger); font-weight: 700; }
+.rres { display: flex; flex-direction: column; gap: 8px; }
+.rres .row { border-bottom: 1px solid var(--line); padding-bottom: 8px; display: grid; grid-template-columns: 4.2em 1fr; gap: 8px; font-size: 13px; }
+.rres .row:last-child { border-bottom: 0; }
+.rres .lab { font-size: 11px; color: var(--muted); }
+.ok { color: var(--turf); font-weight: 700; }
+.rules td:first-child { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.loading { color: var(--muted); padding: 24px 0; }
+@media (prefers-reduced-motion: no-preference) { details[open] .rbody, details[open] .hdetail { animation: fade .18s ease-out; } }
+@keyframes fade { from { opacity: .4; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="bar" id="bar"><a class="brand" href="#">競馬天空<small>穴馬と危ない人気馬</small></a></header>
+  <main id="app" class="wrap" style="max-width:none"><p class="loading">読み込み中…</p></main>
+</div>
+
+<script>
+const WD = ["日","月","火","水","木","金","土"];
+const app = document.getElementById("app"), bar = document.getElementById("bar");
+const cache = {};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = d => { const [y,m,dd] = d.split("-").map(Number); const w = new Date(y, m-1, dd).getDay(); return {md: `${m}/${dd}`, wd: WD[w]}; };
+const pct = (k, n) => n ? Math.round(k / n * 100) + "%" : "-";
+async function load(name) {
+  if (!cache[name]) { const r = await fetch("data/" + name, {cache: "no-cache"}); if (!r.ok) throw new Error(name); cache[name] = await r.json(); }
+  return cache[name];
+}
+function setBar(title) {
+  bar.innerHTML = title
+    ? `<a class="back" href="#">← 一覧</a><div class="ttl">${esc(title)}</div>`
+    : `<a class="brand" href="#">競馬天空<small>穴馬と危ない人気馬</small></a>`;
+}
+
+/* ---- 表紙 ---- */
+async function home() {
+  setBar(null);
+  const days = await load("index.json");
+  app.innerHTML = `<div class="days">${days.map(d => {
+    const {md: m, wd} = md(d.date), id = d.date.replaceAll("-", "");
+    const r = d.result;
+    return `<article class="day"><div class="date">${m}<span>（${wd}）</span></div>
+      <div class="venues">${esc(d.venues.join("・"))}</div>
+      <div class="links">
+        <a class="pill yoso" href="#p-${id}"><b>予想</b><small>穴馬 ${d.longs}頭・危ない人気馬 ${d.dangers}頭</small></a>
+        ${r ? `<a class="pill kekka" href="#k-${id}"><b>結果</b><small>穴馬の2着以内 ${r.longs_top2}/${r.longs_n}</small></a>`
+            : `<span class="pill kekka off"><b>結果</b><small>レース後に公開</small></span>`}
+      </div></article>`;
+  }).join("")}</div>
+  <p class="foot"><a href="#rules">点数の付け方</a>　・　点数は試作中の物差しで、的中を保証するものではありません。データはJRA公式サイトの出馬表・成績・オッズによります。</p>`;
+}
+
+/* ---- 予想 ---- */
+function factorList(fs, empty) {
+  if (!fs.length) return `<ul><li class="zero">${esc(empty)}</li></ul>`;
+  return "<ul>" + fs.map(f => `<li>${esc(f.t)}${f.p ? ` <span class="pt">(${f.p > 0 ? "+" : ""}${f.p})</span>` : ""}</li>`).join("") + "</ul>";
+}
+const plusOf = h => h.factors.filter(f => f.p > 0).sort((a, b) => b.p - a.p);
+const minusOf = h => h.factors.filter(f => f.p < 0).sort((a, b) => a.p - b.p);
+const notesOf = h => h.factors.filter(f => f.p === 0);
+function pickCard(h, kind) {
+  const no = h.horse_no != null ? `${h.horse_no}番 ` : "";
+  const pop = h.popularity ? `${h.popularity}番人気${h.odds != null ? "・単勝" + h.odds.toFixed(1) + "倍" : ""}` : "人気未発表";
+  const meta = `${pop}／${esc((h.jockey || "").replace(/ /g, ""))}／${h.total > 0 ? "+" : ""}${h.total}点・レース中${h.rank}位`;
+  const body = kind === "danger"
+    ? `<h4 class="minus">なぜ危ないか</h4>${factorList(minusOf(h).slice(0, 3), "大きな減点はないが、点数が人気ほど高くない")}
+       <div class="meta">→ ${h.popularity}番人気なのに、点数はレース中${h.rank}位</div>
+       <h4 class="plus">それでも走りそうな材料</h4>${factorList(plusOf(h).slice(0, 3), "特になし")}`
+    : `<h4 class="plus">なぜこの馬か</h4>${factorList(plusOf(h).slice(0, 3), "目立つ加点なし")}
+       <h4 class="minus">気になる不安材料</h4>${factorList([...minusOf(h), ...notesOf(h)].slice(0, 3), "特になし")}`;
+  return `<div class="card ${kind}"><div class="who">${esc(no)}${esc(h.name)}</div><div class="meta">${meta}</div>${body}</div>`;
+}
+function horseRows(horses, sort) {
+  const list = horses.filter(h => !h.scratched).slice();
+  const key = {score: h => h.scored ? -h.total : 999, pop: h => h.popularity ?? 999, no: h => h.horse_no ?? 999}[sort];
+  list.sort((a, b) => key(a) - key(b));
+  return list.map(h => {
+    const cls = h.longshot ? "long" : h.danger ? "danger" : "";
+    const top = h.scored ? [...plusOf(h).slice(0, 1), ...minusOf(h).slice(0, 1)].map(f => f.t).join(" ／ ") : (h.note || "");
+    const all = h.factors.length
+      ? "<ul>" + h.factors.slice().sort((a, b) => b.p - a.p).map(f => `<li class="${f.p > 0 ? "plus" : f.p < 0 ? "minus" : "zero"}">${esc(f.t)}${f.p ? ` (${f.p > 0 ? "+" : ""}${f.p})` : "（参考）"}</li>`).join("") + "</ul>"
+      : `<span class="zero">${esc(h.note || "材料なし")}</span>`;
+    return `<details class="horse ${cls}"><summary>
+      <span class="hno">${h.horse_no ?? "-"}</span>
+      <span class="hname">${esc(h.name)}<small>${esc(top)}</small></span>
+      <span class="hpop">${h.popularity ? h.popularity + "人気" : "-"}${h.odds != null ? "<br>" + h.odds.toFixed(1) + "倍" : ""}</span>
+      <span class="hpt">${h.scored ? (h.total > 0 ? "+" : "") + h.total : "-"}</span></summary>
+      <div class="hdetail">${h.jockey ? `<div class="muted">${esc(h.sex_age || "")} ${esc(h.weight_carried ?? "")}kg ${esc(h.jockey.replace(/ /g, ""))}${h.scored ? `・点数 ${h.rank}位` : ""}</div>` : ""}${all}</div></details>`;
+  }).join("");
+}
+function raceId(r) { return `r-${r.venue === "東京" ? "tky" : r.venue === "京都" ? "kyt" : encodeURIComponent(r.venue).replace(/%/g, "")}-${r.race_no}`; }
+async function yoso(date) {
+  const {md: m, wd} = md(date);
+  setBar(`${m}（${wd}）予想`);
+  const d = await load(`p-${date}.json`);
+  const races = d.races, venues = [...new Set(races.map(r => r.venue))];
+  const longs = [], dangers = [];
+  races.forEach(r => r.horses.forEach(h => { if (h.longshot) longs.push([r, h]); if (h.danger) dangers.push([r, h]); }));
+  const times = [...new Set(races.map(r => r.odds_time).filter(Boolean))];
+  const li = ([r, h]) => `<li><a href="#" data-race="${raceId(r)}"><span class="tag">${esc(r.venue)}${r.race_no}R</span><span>${h.horse_no ?? ""}番 <b>${esc(h.name)}</b> <span class="muted">${h.popularity}人気・${h.total > 0 ? "+" : ""}${h.total}点</span></span></a></li>`;
+  app.innerHTML = `
+    <div class="note">人気・オッズは ${times.length ? esc(times.length > 1 ? times[0] + "〜" + times[times.length - 1] : times[0]) + " 時点" : "未発表"}。提案は ${esc(d.created_at || "")} に作成。</div>
+    <div class="sum">
+      <section><h2 class="lbl-long">穴馬候補 ${longs.length}頭</h2><ul>${longs.map(li).join("") || "<li class='muted'>なし</li>"}</ul></section>
+      <section><h2 class="lbl-danger">危ない人気馬 ${dangers.length}頭</h2><ul>${dangers.map(li).join("") || "<li class='muted'>なし</li>"}</ul></section>
+    </div>
+    <div class="tabs" role="group" aria-label="競馬場">${["すべて", ...venues].map((v, i) => `<button type="button" data-venue="${esc(v)}" aria-pressed="${i === 0}">${esc(v)}</button>`).join("")}</div>
+    <div class="races">${races.map(r => {
+      const ls = r.horses.filter(h => h.longshot), ds = r.horses.filter(h => h.danger);
+      const cond = [r.start_time && r.start_time + "発走", `${r.surface || ""}${r.distance || ""}m`, r.race_class, `${r.horses.length}頭`].filter(Boolean).join("　");
+      const chips = r.skipped ? `<span class="chip none">${esc(r.skipped)}</span>`
+        : [...ls.map(h => `<span class="chip long">穴 ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`),
+           ...ds.map(h => `<span class="chip danger">危 ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`)].join("") || `<span class="chip none">提案なし</span>`;
+      return `<details class="race" id="${raceId(r)}" data-venue="${esc(r.venue)}"><summary>
+        <div class="rhead"><span class="rno">${esc(r.venue)}${r.race_no}R</span><span class="rname">${esc(r.name)}</span></div>
+        <div class="rcond">${esc(cond)}</div><div class="chips">${chips}</div><span class="chev"></span></summary>
+        <div class="rbody">${ls.map(h => pickCard(h, "long")).join("")}${ds.map(h => pickCard(h, "danger")).join("")}
+          <div class="sortbar">並べ替え：<button type="button" data-sort="score" aria-pressed="true">点数順</button><button type="button" data-sort="pop" aria-pressed="false">人気順</button><button type="button" data-sort="no" aria-pressed="false">馬番順</button><span>（馬をタップすると全部の材料）</span></div>
+          <div class="horses">${horseRows(r.horses, "score")}</div></div></details>`;
+    }).join("")}</div>`;
+  app.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+    app.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    app.querySelectorAll("details.race").forEach(el => el.hidden = !(b.dataset.venue === "すべて" || el.dataset.venue === b.dataset.venue));
+  }));
+  app.querySelectorAll("details.race").forEach((el, i) => {
+    const r = races[i];
+    el.querySelectorAll(".sortbar button").forEach(b => b.addEventListener("click", () => {
+      el.querySelectorAll(".sortbar button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      el.querySelector(".horses").innerHTML = horseRows(r.horses, b.dataset.sort);
+    }));
+  });
+  app.querySelectorAll("[data-race]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    const el = document.getElementById(a.dataset.race);
+    if (el) { el.hidden = false; el.open = true; el.scrollIntoView({behavior: "smooth", block: "start"}); }
+  }));
+}
+
+/* ---- 結果 ---- */
+async function kekka(date) {
+  const {md: m, wd} = md(date);
+  setBar(`${m}（${wd}）結果`);
+  const d = await load(`k-${date}.json`);
+  const L = d.longs, D = d.dangers, T = d.top_score, F = d.favs, F1 = d.fav1, E = d.everyone;
+  const roi = (pay, n) => n ? Math.round(pay / (n * 100) * 100) + "%" : "-";
+  const hl = (h, kind) => {
+    const good = h.fin != null && (kind === "long" ? h.fin <= 2 : h.fin >= 4);
+    const cls = good ? "hit" : kind === "danger" ? "bad" : "";
+    return `${h.no ?? ""}番 ${esc(h.name)}（${h.pop ?? "-"}人気）→ <span class="${cls}">${h.fin ?? "-"}着</span>`;
+  };
+  const base = E.n ? E.top3 / E.n : 0;
+  app.innerHTML = `
+    <div class="kpis">
+      <div class="kpi long"><div class="k">穴馬候補 ${L.n}頭</div><div class="big">2着以内 ${L.top2}頭</div>
+        <div class="s">2着以内 ${pct(L.top2, L.n)}・3着以内 ${pct(L.top3, L.n)}・1着 ${L.win}頭<br>100円ずつ：単勝 回収率${roi(L.win_pay, L.n)}／複勝 回収率${roi(L.place_pay, L.n)}</div></div>
+      <div class="kpi danger"><div class="k">危ない人気馬 ${D.n}頭</div><div class="big">4着以下 ${D.n - D.top3}頭</div>
+        <div class="s">3着以内に来たのは ${D.top3}頭（${pct(D.top3, D.n)}）<br>目安：1〜3番人気全体の3着以内は ${pct(F.top3, F.n)}</div></div>
+      <div class="kpi score"><div class="k">点数1位の馬</div><div class="big">3着以内 ${pct(T.top3, T.n)}</div>
+        <div class="s">2着以内 ${pct(T.top2, T.n)}<br>目安：1番人気は 3着以内 ${pct(F1.top3, F1.n)}・2着以内 ${pct(F1.top2, F1.n)}</div></div>
+    </div>
+    <section class="panel"><h2>レースごと</h2><div class="rres">${d.rows.map(r => `
+      <div class="row"><div class="rno" style="align-self:start;text-align:center">${esc(r.venue)}${r.race_no}R</div><div>
+        <div class="lab">穴馬候補（緑＝2着以内）</div><div>${r.longs.map(h => hl(h, "long")).join("<br>") || "<span class='muted'>-</span>"}</div>
+        <div class="lab">危ない人気馬（緑＝4着以下で的中）</div><div>${r.dangers.map(h => hl(h, "danger")).join("<br>") || "<span class='muted'>-</span>"}</div>
+        <div class="lab">1・2着の馬</div><div class="muted">${r.top.map(h => `${h.fin}着 ${esc(h.name)}（${h.pop ?? "-"}人気・点数${h.rank ?? "-"}位）`).join("<br>")}</div>
+      </div></div>`).join("")}</div></section>
+    <section class="panel"><h2>材料ごとの成績</h2>
+      <div class="note">全馬の3着以内率は <b>${pct(E.top3, E.n)}</b>。加点の材料はこれより高く、減点の材料はこれより低ければ「○」（物差しとして働いている）。5頭未満は判断しません。</div>
+      <div class="scroll"><table><thead><tr><th>材料</th><th>点数</th><th>頭数</th><th>2着内</th><th>3着内</th><th></th></tr></thead><tbody>
+      ${d.keys.map(k => { const r3 = k.n ? k.top3 / k.n : 0; const works = k.n >= 5 && ((k.p > 0 && r3 > base) || (k.p < 0 && r3 < base));
+        return `<tr><td>${esc(k.label)}</td><td class="n ${k.p > 0 ? "plus" : "minus"}">${k.p > 0 ? "+" : ""}${k.p}</td><td class="n">${k.n}</td><td class="n">${pct(k.top2, k.n)}</td><td class="n">${pct(k.top3, k.n)}</td><td>${works ? "<span class='ok'>○</span>" : k.n < 5 ? "<span class='muted'>少数</span>" : ""}</td></tr>`; }).join("")}
+      </tbody></table></div></section>`;
+}
+
+/* ---- 点数の付け方 ---- */
+async function rules() {
+  setBar("点数の付け方");
+  const d = await load("rules.json");
+  const row = r => `<tr><td>${esc(r.c)}</td><td>${esc(r.t)}</td><td class="n ${r.p[0] > 0 ? "plus" : "minus"}">${r.p.map(p => (p > 0 ? "+" : "") + p).join("／")}</td></tr>`;
+  const plus = d.rules.filter(r => r.p.every(p => p > 0)), minus = d.rules.filter(r => !r.p.every(p => p > 0));
+  app.innerHTML = `<div class="note">全馬に同じ物差しを当て、当てはまる材料の点数を合計します。「／」で区切った点数は、説明の「／」の順に対応します。<br>
+      穴馬候補：6番人気以下で、点数がレース中3位以内（4点以上）。危ない人気馬：1〜3番人気で、点数の順位が人気より4つ以上低い、または減点の合計が-3以下。</div>
+    <section class="panel"><h2 class="lbl-long">加点（＋）</h2><div class="scroll"><table class="rules"><tbody>${plus.map(row).join("")}</tbody></table></div></section>
+    <section class="panel"><h2 class="lbl-danger">減点（－）</h2><div class="scroll"><table class="rules"><tbody>${minus.map(row).join("")}</tbody></table></div></section>
+    <p class="foot">点数なし（参考として表示するだけ）：${esc(d.reference)}</p>`;
+}
+
+async function route() {
+  const h = location.hash.slice(1);
+  window.scrollTo(0, 0);
+  try {
+    let m;
+    if ((m = h.match(/^p-(\d{4})(\d{2})(\d{2})$/))) await yoso(`${m[1]}-${m[2]}-${m[3]}`);
+    else if ((m = h.match(/^k-(\d{4})(\d{2})(\d{2})$/))) await kekka(`${m[1]}-${m[2]}-${m[3]}`);
+    else if (h === "rules") await rules();
+    else await home();
+  } catch (e) {
+    app.innerHTML = `<p class="loading">この日のデータはまだありません。<a href="#">一覧に戻る</a></p>`;
+  }
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+
+</body>
+</html>
