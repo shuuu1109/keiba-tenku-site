@@ -20,16 +20,19 @@ img { max-width: 100%; }
 :root {
   --bg: #f3f5f1; --surface: #ffffff; --ink: #17201b; --muted: #5d6a62; --line: #dbe2da;
   --turf: #1d6843; --turf-soft: #e1efe6; --danger: #b13a2d; --danger-soft: #f7e5e1; --gold: #8a6512;
+  --jiku: #234f99; --jiku-soft: #e3eaf7;
   --display: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
   --body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
   --num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0e1411; --surface: #161f1a; --ink: #e6ece7; --muted: #9ba89f; --line: #28332c;
-  --turf: #62c48f; --turf-soft: #183225; --danger: #f07d6f; --danger-soft: #3a1e1a; --gold: #d9b15a; color-scheme: dark } }
+  --turf: #62c48f; --turf-soft: #183225; --danger: #f07d6f; --danger-soft: #3a1e1a; --gold: #d9b15a;
+  --jiku: #8fb3f2; --jiku-soft: #1b2740; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #0e1411; --surface: #161f1a; --ink: #e6ece7; --muted: #9ba89f; --line: #28332c;
-  --turf: #62c48f; --turf-soft: #183225; --danger: #f07d6f; --danger-soft: #3a1e1a; --gold: #d9b15a; color-scheme: dark }
+  --turf: #62c48f; --turf-soft: #183225; --danger: #f07d6f; --danger-soft: #3a1e1a; --gold: #d9b15a;
+  --jiku: #8fb3f2; --jiku-soft: #1b2740; color-scheme: dark }
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6;
@@ -72,14 +75,14 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-he
 
 /* まとめ */
 .note { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
-.sum { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-@media (max-width: 560px) { .sum { grid-template-columns: 1fr; } }
+.sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 680px) { .sum { grid-template-columns: 1fr; } }
 .sum section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
 .sum h2 { font-size: 15px; margin-bottom: 6px; }
 .sum ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .sum li a { text-decoration: none; color: var(--ink); display: flex; gap: 8px; align-items: baseline; }
 .tag { font-family: var(--num); font-size: 12px; color: var(--muted); min-width: 52px; }
-.lbl-long { color: var(--turf); } .lbl-danger { color: var(--danger); }
+.lbl-long { color: var(--turf); } .lbl-danger { color: var(--danger); } .lbl-jiku { color: var(--jiku); }
 
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .tabs button { border: 1px solid var(--line); background: var(--surface); padding: 5px 14px; border-radius: 999px; cursor: pointer; font-size: 14px; }
@@ -98,6 +101,7 @@ details.race > summary::-webkit-details-marker { display: none; }
 .chip { font-size: 13px; border-radius: 6px; padding: 2px 8px; }
 .chip.long { background: var(--turf-soft); color: var(--turf); }
 .chip.danger { background: var(--danger-soft); color: var(--danger); }
+.chip.jiku { background: var(--jiku-soft); color: var(--jiku); font-weight: 700; }
 .chip.none { color: var(--muted); padding-left: 0; }
 .chev { font-size: 12px; color: var(--muted); }
 details.race[open] .chev::after { content: "閉じる"; } details.race:not([open]) .chev::after { content: "全馬の点数を見る"; }
@@ -105,6 +109,7 @@ details.race[open] .chev::after { content: "閉じる"; } details.race:not([open
 
 .card { border: 1px solid var(--line); border-left: 4px solid var(--turf); border-radius: 8px; padding: 10px 12px; }
 .card.danger { border-left-color: var(--danger); }
+.card.jiku { border-left-color: var(--jiku); }
 .card .who { font-family: var(--display); font-weight: 700; font-size: 16px; }
 .card .meta { font-size: 13px; color: var(--muted); }
 .card h4 { font-size: 12px; margin: 8px 0 2px; letter-spacing: .04em; }
@@ -120,6 +125,7 @@ details.horse > summary { list-style: none; cursor: pointer; display: grid; grid
 details.horse > summary::-webkit-details-marker { display: none; }
 details.horse.long > summary { background: var(--turf-soft); }
 details.horse.danger > summary { background: var(--danger-soft); }
+details.horse.jiku > summary { background: var(--jiku-soft); }
 .hno { font-family: var(--num); text-align: center; font-weight: 600; }
 .hname { font-weight: 700; min-width: 0; }
 .hname small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -137,6 +143,7 @@ details.horse.danger > summary { background: var(--danger-soft); }
 .kpi .big { font-family: var(--display); font-weight: 900; font-size: 26px; line-height: 1.2; }
 .kpi .s { font-size: 12px; color: var(--muted); }
 .kpi.long .big { color: var(--turf); } .kpi.danger .big { color: var(--danger); } .kpi.score .big { color: var(--gold); }
+.kpi.jiku .big { color: var(--jiku); }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .panel h2 { font-size: 16px; }
 .scroll { overflow-x: auto; }
@@ -159,7 +166,7 @@ td.n { font-family: var(--num); text-align: right; white-space: nowrap; }
 <body>
 
 <div class="wrap">
-  <header class="bar" id="bar"><a class="brand" href="#">競馬天空<small>穴馬と危ない人気馬</small></a></header>
+  <header class="bar" id="bar"><a class="brand" href="#">競馬天空<small>◎軸馬と☆穴馬</small></a></header>
   <main id="app" class="wrap" style="max-width:none"><p class="loading">読み込み中…</p></main>
 </div>
 
@@ -177,7 +184,7 @@ async function load(name) {
 function setBar(title) {
   bar.innerHTML = title
     ? `<a class="back" href="#">← 一覧</a><div class="ttl">${esc(title)}</div>`
-    : `<a class="brand" href="#">競馬天空<small>穴馬と危ない人気馬</small></a>`;
+    : `<a class="brand" href="#">競馬天空<small>◎軸馬と☆穴馬</small></a>`;
 }
 
 /* ---- 表紙 ---- */
@@ -190,8 +197,8 @@ async function home() {
     return `<article class="day"><div class="date">${m}<span>（${wd}）</span></div>
       <div class="venues">${esc(d.venues.join("・"))}</div>
       <div class="links">
-        <a class="pill yoso" href="#p-${id}"><b>予想</b><small>穴馬 ${d.longs}頭・危ない人気馬 ${d.dangers}頭</small></a>
-        ${r ? `<a class="pill kekka" href="#k-${id}"><b>結果</b><small>穴馬の2着以内 ${r.longs_top2}/${r.longs_n}</small></a>`
+        <a class="pill yoso" href="#p-${id}"><b>予想</b><small>◎ ${d.jiku}頭・☆ ${d.longs}頭・危 ${d.dangers}頭</small></a>
+        ${r ? `<a class="pill kekka" href="#k-${id}"><b>結果</b><small>◎2着内 ${r.jiku_top2 ?? "-"}/${r.jiku_n ?? "-"}・☆3着内 ${r.longs_top3 ?? "-"}/${r.longs_n}</small></a>`
             : `<span class="pill kekka off"><b>結果</b><small>レース後に公開</small></span>`}
       </div></article>`;
   }).join("")}</div>
@@ -206,6 +213,16 @@ function factorList(fs, empty) {
 const plusOf = h => h.factors.filter(f => f.p > 0).sort((a, b) => b.p - a.p);
 const minusOf = h => h.factors.filter(f => f.p < 0).sort((a, b) => a.p - b.p);
 const notesOf = h => h.factors.filter(f => f.p === 0);
+function jikuCard(h) {
+  const no = h.horse_no != null ? `${h.horse_no}番 ` : "";
+  const pop = h.popularity ? `${h.popularity}番人気${h.odds != null ? "・単勝" + h.odds.toFixed(1) + "倍" : ""}` : "人気未発表";
+  const jf = h.jiku_factors || [];
+  const plus = jf.filter(f => f.p > 0).sort((a, b) => b.p - a.p), minus = jf.filter(f => f.p < 0).sort((a, b) => a.p - b.p);
+  return `<div class="card jiku"><div class="who">◎ ${esc(no)}${esc(h.name)}</div>
+    <div class="meta">${pop}／${esc((h.jockey || "").replace(/ /g, ""))}／軸用 ${h.jiku_total > 0 ? "+" : ""}${h.jiku_total}点・レース中${h.jiku_rank}位</div>
+    <h4 class="lbl-jiku">なぜ軸か</h4>${factorList(plus.slice(0, 4), "目立つ材料なし")}
+    <h4 class="minus">気になる不安材料</h4>${factorList([...minus, ...notesOf(h)].slice(0, 3), "特になし")}</div>`;
+}
 function pickCard(h, kind) {
   const no = h.horse_no != null ? `${h.horse_no}番 ` : "";
   const pop = h.popularity ? `${h.popularity}番人気${h.odds != null ? "・単勝" + h.odds.toFixed(1) + "倍" : ""}` : "人気未発表";
@@ -223,17 +240,18 @@ function horseRows(horses, sort) {
   const key = {score: h => h.scored ? -h.total : 999, pop: h => h.popularity ?? 999, no: h => h.horse_no ?? 999}[sort];
   list.sort((a, b) => key(a) - key(b));
   return list.map(h => {
-    const cls = h.longshot ? "long" : h.danger ? "danger" : "";
+    const cls = h.jiku ? "jiku" : h.longshot ? "long" : h.danger ? "danger" : "";
+    const mark = h.jiku ? "◎ " : h.longshot ? "☆ " : h.danger ? "危 " : "";
     const top = h.scored ? [...plusOf(h).slice(0, 1), ...minusOf(h).slice(0, 1)].map(f => f.t).join(" ／ ") : (h.note || "");
     const all = h.factors.length
       ? "<ul>" + h.factors.slice().sort((a, b) => b.p - a.p).map(f => `<li class="${f.p > 0 ? "plus" : f.p < 0 ? "minus" : "zero"}">${esc(f.t)}${f.p ? ` (${f.p > 0 ? "+" : ""}${f.p})` : "（参考）"}</li>`).join("") + "</ul>"
       : `<span class="zero">${esc(h.note || "材料なし")}</span>`;
     return `<details class="horse ${cls}"><summary>
       <span class="hno">${h.horse_no ?? "-"}</span>
-      <span class="hname">${esc(h.name)}<small>${esc(top)}</small></span>
+      <span class="hname">${mark}${esc(h.name)}<small>${esc(top)}</small></span>
       <span class="hpop">${h.popularity ? h.popularity + "人気" : "-"}${h.odds != null ? "<br>" + h.odds.toFixed(1) + "倍" : ""}</span>
       <span class="hpt">${h.scored ? (h.total > 0 ? "+" : "") + h.total : "-"}</span></summary>
-      <div class="hdetail">${h.jockey ? `<div class="muted">${esc(h.sex_age || "")} ${esc(h.weight_carried ?? "")}kg ${esc(h.jockey.replace(/ /g, ""))}${h.scored ? `・点数 ${h.rank}位` : ""}</div>` : ""}${all}</div></details>`;
+      <div class="hdetail">${h.jockey ? `<div class="muted">${esc(h.sex_age || "")} ${esc(h.weight_carried ?? "")}kg ${esc(h.jockey.replace(/ /g, ""))}${h.scored ? `・☆穴用 ${h.rank}位・◎軸用 ${h.jiku_total ?? "-"}点（${h.jiku_rank ?? "-"}位）` : ""}</div>` : ""}${all}</div></details>`;
   }).join("");
 }
 function raceId(r) { return `r-${r.venue === "東京" ? "tky" : r.venue === "京都" ? "kyt" : encodeURIComponent(r.venue).replace(/%/g, "")}-${r.race_no}`; }
@@ -242,28 +260,30 @@ async function yoso(date) {
   setBar(`${m}（${wd}）予想`);
   const d = await load(`p-${date}.json`);
   const races = d.races, venues = [...new Set(races.map(r => r.venue))];
-  const longs = [], dangers = [];
-  races.forEach(r => r.horses.forEach(h => { if (h.longshot) longs.push([r, h]); if (h.danger) dangers.push([r, h]); }));
+  const longs = [], dangers = [], jikus = [];
+  races.forEach(r => r.horses.forEach(h => { if (h.jiku) jikus.push([r, h]); if (h.longshot) longs.push([r, h]); if (h.danger) dangers.push([r, h]); }));
   const times = [...new Set(races.map(r => r.odds_time).filter(Boolean))];
-  const li = ([r, h]) => `<li><a href="#" data-race="${raceId(r)}"><span class="tag">${esc(r.venue)}${r.race_no}R</span><span>${h.horse_no ?? ""}番 <b>${esc(h.name)}</b> <span class="muted">${h.popularity}人気・${h.total > 0 ? "+" : ""}${h.total}点</span></span></a></li>`;
+  const li = ([r, h]) => `<li><a href="#" data-race="${raceId(r)}"><span class="tag">${esc(r.venue)}${r.race_no}R</span><span>${h.horse_no ?? ""}番 <b>${esc(h.name)}</b> <span class="muted">${h.popularity}人気</span></span></a></li>`;
   app.innerHTML = `
     <div class="note">人気・オッズは ${times.length ? esc(times.length > 1 ? times[0] + "〜" + times[times.length - 1] : times[0]) + " 時点" : "未発表"}。提案は ${esc(d.created_at || "")} に作成。</div>
     <div class="sum">
-      <section><h2 class="lbl-long">穴馬候補 ${longs.length}頭</h2><ul>${longs.map(li).join("") || "<li class='muted'>なし</li>"}</ul></section>
+      <section><h2 class="lbl-jiku">◎ 軸馬 ${jikus.length}頭</h2><ul>${jikus.map(li).join("") || "<li class='muted'>なし</li>"}</ul></section>
+      <section><h2 class="lbl-long">☆ 穴馬 ${longs.length}頭</h2><ul>${longs.map(li).join("") || "<li class='muted'>なし</li>"}</ul></section>
       <section><h2 class="lbl-danger">危ない人気馬 ${dangers.length}頭</h2><ul>${dangers.map(li).join("") || "<li class='muted'>なし</li>"}</ul></section>
     </div>
     <div class="tabs" role="group" aria-label="競馬場">${["すべて", ...venues].map((v, i) => `<button type="button" data-venue="${esc(v)}" aria-pressed="${i === 0}">${esc(v)}</button>`).join("")}</div>
     <div class="races">${races.map(r => {
-      const ls = r.horses.filter(h => h.longshot), ds = r.horses.filter(h => h.danger);
+      const ls = r.horses.filter(h => h.longshot), ds = r.horses.filter(h => h.danger), js = r.horses.filter(h => h.jiku);
       const cond = [r.start_time && r.start_time + "発走", `${r.surface || ""}${r.distance || ""}m`, r.race_class, `${r.horses.length}頭`].filter(Boolean).join("　");
       const chips = r.skipped ? `<span class="chip none">${esc(r.skipped)}</span>`
-        : [...ls.map(h => `<span class="chip long">穴 ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`),
+        : [...js.map(h => `<span class="chip jiku">◎ ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`),
+           ...ls.map(h => `<span class="chip long">☆ ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`),
            ...ds.map(h => `<span class="chip danger">危 ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`)].join("") || `<span class="chip none">提案なし</span>`;
       return `<details class="race" id="${raceId(r)}" data-venue="${esc(r.venue)}"><summary>
         <div class="rhead"><span class="rno">${esc(r.venue)}${r.race_no}R</span><span class="rname">${esc(r.name)}</span></div>
         <div class="rcond">${esc(cond)}</div><div class="chips">${chips}</div><span class="chev"></span></summary>
-        <div class="rbody">${ls.map(h => pickCard(h, "long")).join("")}${ds.map(h => pickCard(h, "danger")).join("")}
-          <div class="sortbar">並べ替え：<button type="button" data-sort="score" aria-pressed="true">点数順</button><button type="button" data-sort="pop" aria-pressed="false">人気順</button><button type="button" data-sort="no" aria-pressed="false">馬番順</button><span>（馬をタップすると全部の材料）</span></div>
+        <div class="rbody">${js.map(jikuCard).join("")}${ls.map(h => pickCard(h, "long")).join("")}${ds.map(h => pickCard(h, "danger")).join("")}
+          <div class="sortbar">並べ替え：<button type="button" data-sort="score" aria-pressed="true">点数順</button><button type="button" data-sort="pop" aria-pressed="false">人気順</button><button type="button" data-sort="no" aria-pressed="false">馬番順</button><span>（点数は☆穴用。馬をタップすると全部の材料と◎軸用の点数）</span></div>
           <div class="horses">${horseRows(r.horses, "score")}</div></div></details>`;
     }).join("")}</div>`;
   app.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
@@ -289,28 +309,29 @@ async function kekka(date) {
   const {md: m, wd} = md(date);
   setBar(`${m}（${wd}）結果`);
   const d = await load(`k-${date}.json`);
-  const L = d.longs, D = d.dangers, T = d.top_score, F = d.favs, F1 = d.fav1, E = d.everyone;
+  const L = d.longs, D = d.dangers, F = d.favs, F1 = d.fav1, E = d.everyone, J = d.jiku || {n: 0, win: 0, top2: 0, top3: 0, win_pay: 0};
   const roi = (pay, n) => n ? Math.round(pay / (n * 100) * 100) + "%" : "-";
   const hl = (h, kind) => {
-    const good = h.fin != null && (kind === "long" ? h.fin <= 2 : h.fin >= 4);
+    const good = h.fin != null && (kind === "jiku" ? h.fin <= 2 : kind === "long" ? h.fin <= 3 : h.fin >= 4);
     const cls = good ? "hit" : kind === "danger" ? "bad" : "";
     return `${h.no ?? ""}番 ${esc(h.name)}（${h.pop ?? "-"}人気）→ <span class="${cls}">${h.fin ?? "-"}着</span>`;
   };
   const base = E.n ? E.top3 / E.n : 0;
   app.innerHTML = `
     <div class="kpis">
-      <div class="kpi long"><div class="k">穴馬候補 ${L.n}頭</div><div class="big">2着以内 ${L.top2}頭</div>
-        <div class="s">2着以内 ${pct(L.top2, L.n)}・3着以内 ${pct(L.top3, L.n)}・1着 ${L.win}頭<br>100円ずつ：単勝 回収率${roi(L.win_pay, L.n)}／複勝 回収率${roi(L.place_pay, L.n)}</div></div>
+      <div class="kpi jiku"><div class="k">◎ 軸馬 ${J.n}頭</div><div class="big">2着以内 ${J.top2}頭</div>
+        <div class="s">2着以内 ${pct(J.top2, J.n)}・1着 ${J.win}頭・単勝 回収率${roi(J.win_pay, J.n)}<br>目安：1番人気は 2着以内 ${pct(F1.top2, F1.n)}・単勝 回収率${roi(F1.win_pay, F1.n)}${d.jiku_backfilled ? "<br>※この日の◎は後から当てはめたもの" : ""}</div></div>
+      <div class="kpi long"><div class="k">☆ 穴馬 ${L.n}頭</div><div class="big">3着以内 ${L.top3}頭</div>
+        <div class="s">2着以内 ${L.top2}頭（${pct(L.top2, L.n)}）・3着以内 ${pct(L.top3, L.n)}<br>100円ずつ：単勝 回収率${roi(L.win_pay, L.n)}／複勝 回収率${roi(L.place_pay, L.n)}</div></div>
       <div class="kpi danger"><div class="k">危ない人気馬 ${D.n}頭</div><div class="big">4着以下 ${D.n - D.top3}頭</div>
         <div class="s">3着以内に来たのは ${D.top3}頭（${pct(D.top3, D.n)}）<br>目安：1〜3番人気全体の3着以内は ${pct(F.top3, F.n)}</div></div>
-      <div class="kpi score"><div class="k">点数1位の馬</div><div class="big">3着以内 ${pct(T.top3, T.n)}</div>
-        <div class="s">2着以内 ${pct(T.top2, T.n)}<br>目安：1番人気は 3着以内 ${pct(F1.top3, F1.n)}・2着以内 ${pct(F1.top2, F1.n)}</div></div>
     </div>
     <section class="panel"><h2>レースごと</h2><div class="rres">${d.rows.map(r => `
       <div class="row"><div class="rno" style="align-self:start;text-align:center">${esc(r.venue)}${r.race_no}R</div><div>
-        <div class="lab">穴馬候補（緑＝2着以内）</div><div>${r.longs.map(h => hl(h, "long")).join("<br>") || "<span class='muted'>-</span>"}</div>
+        <div class="lab">◎ 軸馬（緑＝2着以内）</div><div>${(r.jiku || []).map(h => hl(h, "jiku")).join("<br>") || "<span class='muted'>-</span>"}</div>
+        <div class="lab">☆ 穴馬（緑＝3着以内）</div><div>${r.longs.map(h => hl(h, "long")).join("<br>") || "<span class='muted'>-</span>"}</div>
         <div class="lab">危ない人気馬（緑＝4着以下で的中）</div><div>${r.dangers.map(h => hl(h, "danger")).join("<br>") || "<span class='muted'>-</span>"}</div>
-        <div class="lab">1・2着の馬</div><div class="muted">${r.top.map(h => `${h.fin}着 ${esc(h.name)}（${h.pop ?? "-"}人気・点数${h.rank ?? "-"}位）`).join("<br>")}</div>
+        <div class="lab">1・2着の馬</div><div class="muted">${r.top.map(h => `${h.fin}着 ${esc(h.name)}（${h.pop ?? "-"}人気）`).join("<br>")}</div>
       </div></div>`).join("")}</div></section>
     <section class="panel"><h2>材料ごとの成績</h2>
       <div class="note">全馬の3着以内率は <b>${pct(E.top3, E.n)}</b>。加点の材料はこれより高く、減点の材料はこれより低ければ「○」（物差しとして働いている）。5頭未満は判断しません。</div>
@@ -324,12 +345,15 @@ async function kekka(date) {
 async function rules() {
   setBar("点数の付け方");
   const d = await load("rules.json");
-  const row = r => `<tr><td>${esc(r.c)}</td><td>${esc(r.t)}</td><td class="n ${r.p[0] > 0 ? "plus" : "minus"}">${r.p.map(p => (p > 0 ? "+" : "") + p).join("／")}</td></tr>`;
-  const plus = d.rules.filter(r => r.p.every(p => p > 0)), minus = d.rules.filter(r => !r.p.every(p => p > 0));
+  const f = a => a.map(p => p ? (p > 0 ? "+" : "") + p : "0").join("／");
+  const row = r => `<tr><td>${esc(r.c)}</td><td>${esc(r.t)}</td><td class="n">${r.jiku_only ? "-" : f(r.p)}</td><td class="n lbl-jiku">${f(r.j || [])}</td></tr>`;
+  const head = `<thead><tr><th></th><th></th><th>☆穴用</th><th>◎軸用</th></tr></thead>`;
+  const pos = r => r.p.concat(r.j || []).some(p => p > 0);
+  const plus = d.rules.filter(pos), minus = d.rules.filter(r => !pos(r));
   app.innerHTML = `<div class="note">全馬に同じ物差しを当て、当てはまる材料の点数を合計します。「／」で区切った点数は、説明の「／」の順に対応します。<br>
-      穴馬候補：6番人気以下で、点数がレース中3位以内（4点以上）。危ない人気馬：1〜3番人気で、点数の順位が人気より4つ以上低い、または減点の合計が-3以下。</div>
-    <section class="panel"><h2 class="lbl-long">加点（＋）</h2><div class="scroll"><table class="rules"><tbody>${plus.map(row).join("")}</tbody></table></div></section>
-    <section class="panel"><h2 class="lbl-danger">減点（－）</h2><div class="scroll"><table class="rules"><tbody>${minus.map(row).join("")}</tbody></table></div></section>
+      全馬に☆穴用と◎軸用の2通りの点数を付けます。◎軸馬：人気上位5頭の中で軸用の点数が一番高い馬。☆穴馬：6番人気以下で、穴用の点数がレース中3位以内（4点以上）。危ない人気馬：1〜3番人気で、点数の順位が人気より4つ以上低い、または減点の合計が-3以下。</div>
+    <section class="panel"><h2 class="lbl-long">加点（＋）</h2><div class="scroll"><table class="rules">${head}<tbody>${plus.map(row).join("")}</tbody></table></div></section>
+    <section class="panel"><h2 class="lbl-danger">減点（－）</h2><div class="scroll"><table class="rules">${head}<tbody>${minus.map(row).join("")}</tbody></table></div></section>
     <p class="foot">点数なし（参考として表示するだけ）：${esc(d.reference)}</p>`;
 }
 
