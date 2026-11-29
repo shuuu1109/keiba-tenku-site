@@ -102,6 +102,8 @@ details.race > summary::-webkit-details-marker { display: none; }
 .chip.long { background: var(--turf-soft); color: var(--turf); }
 .chip.danger { background: var(--danger-soft); color: var(--danger); }
 .chip.jiku { background: var(--jiku-soft); color: var(--jiku); font-weight: 700; }
+.chip.long2 { border: 1px dashed var(--turf); color: var(--turf); }
+.reserve { border: 1px dashed var(--turf); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
 .chip.none { color: var(--muted); padding-left: 0; }
 .chev { font-size: 12px; color: var(--muted); }
 details.race[open] .chev::after { content: "閉じる"; } details.race:not([open]) .chev::after { content: "全馬の点数を見る"; }
@@ -241,7 +243,7 @@ function horseRows(horses, sort) {
   list.sort((a, b) => key(a) - key(b));
   return list.map(h => {
     const cls = h.jiku ? "jiku" : h.longshot ? "long" : h.danger ? "danger" : "";
-    const mark = h.jiku ? "◎ " : h.longshot ? "☆ " : h.danger ? "危 " : "";
+    const mark = h.jiku ? "◎ " : h.longshot ? "☆ " : h.longshot2 ? "☆候補 " : h.danger ? "危 " : "";
     const top = h.scored ? [...plusOf(h).slice(0, 1), ...minusOf(h).slice(0, 1)].map(f => f.t).join(" ／ ") : (h.note || "");
     const all = h.factors.length
       ? "<ul>" + h.factors.slice().sort((a, b) => b.p - a.p).map(f => `<li class="${f.p > 0 ? "plus" : f.p < 0 ? "minus" : "zero"}">${esc(f.t)}${f.p ? ` (${f.p > 0 ? "+" : ""}${f.p})` : "（参考）"}</li>`).join("") + "</ul>"
@@ -250,7 +252,7 @@ function horseRows(horses, sort) {
       <span class="hno">${h.horse_no ?? "-"}</span>
       <span class="hname">${mark}${esc(h.name)}<small>${esc(top)}</small></span>
       <span class="hpop">${h.popularity ? h.popularity + "人気" : "-"}${h.odds != null ? "<br>" + h.odds.toFixed(1) + "倍" : ""}</span>
-      <span class="hpt">${h.scored ? (h.total > 0 ? "+" : "") + h.total : "-"}</span></summary>
+      <span class="hpt">${h.scored ? (h.total > 0 ? "+" : "") + h.total : "-"}<br><small class="lbl-jiku" style="font-size:12px">◎${h.jiku_total ?? "-"}</small></span></summary>
       <div class="hdetail">${h.jockey ? `<div class="muted">${esc(h.sex_age || "")} ${esc(h.weight_carried ?? "")}kg ${esc(h.jockey.replace(/ /g, ""))}${h.scored ? `・☆穴用 ${h.rank}位・◎軸用 ${h.jiku_total ?? "-"}点（${h.jiku_rank ?? "-"}位）` : ""}</div>` : ""}${all}</div></details>`;
   }).join("");
 }
@@ -273,17 +275,18 @@ async function yoso(date) {
     </div>
     <div class="tabs" role="group" aria-label="競馬場">${["すべて", ...venues].map((v, i) => `<button type="button" data-venue="${esc(v)}" aria-pressed="${i === 0}">${esc(v)}</button>`).join("")}</div>
     <div class="races">${races.map(r => {
-      const ls = r.horses.filter(h => h.longshot), ds = r.horses.filter(h => h.danger), js = r.horses.filter(h => h.jiku);
+      const ls = r.horses.filter(h => h.longshot), ds = r.horses.filter(h => h.danger), js = r.horses.filter(h => h.jiku), l2 = r.horses.filter(h => h.longshot2);
       const cond = [r.start_time && r.start_time + "発走", `${r.surface || ""}${r.distance || ""}m`, r.race_class, `${r.horses.length}頭`].filter(Boolean).join("　");
       const chips = r.skipped ? `<span class="chip none">${esc(r.skipped)}</span>`
         : [...js.map(h => `<span class="chip jiku">◎ ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`),
            ...ls.map(h => `<span class="chip long">☆ ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`),
+           ...l2.map(h => `<span class="chip long2">☆候補 ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`),
            ...ds.map(h => `<span class="chip danger">危 ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`)].join("") || `<span class="chip none">提案なし</span>`;
       return `<details class="race" id="${raceId(r)}" data-venue="${esc(r.venue)}"><summary>
         <div class="rhead"><span class="rno">${esc(r.venue)}${r.race_no}R</span><span class="rname">${esc(r.name)}</span></div>
         <div class="rcond">${esc(cond)}</div><div class="chips">${chips}</div><span class="chev"></span></summary>
-        <div class="rbody">${js.map(jikuCard).join("")}${ls.map(h => pickCard(h, "long")).join("")}${ds.map(h => pickCard(h, "danger")).join("")}
-          <div class="sortbar">並べ替え：<button type="button" data-sort="score" aria-pressed="true">点数順</button><button type="button" data-sort="pop" aria-pressed="false">人気順</button><button type="button" data-sort="no" aria-pressed="false">馬番順</button><span>（点数は☆穴用。馬をタップすると全部の材料と◎軸用の点数）</span></div>
+        <div class="rbody">${js.map(jikuCard).join("")}${ls.map(h => pickCard(h, "long")).join("")}${l2.map(h => `<div class="reserve"><b>☆候補</b>（穴ランキング2位）${h.horse_no ?? ""}番 <b>${esc(h.name)}</b> <span class="muted">${h.popularity}番人気・${h.total > 0 ? "+" : ""}${h.total}点</span><br>${esc(plusOf(h).slice(0, 2).map(f => f.t).join(" ／ ") || "目立つ加点なし")}</div>`).join("")}${ds.map(h => pickCard(h, "danger")).join("")}
+          <div class="sortbar">並べ替え：<button type="button" data-sort="score" aria-pressed="true">点数順</button><button type="button" data-sort="pop" aria-pressed="false">人気順</button><button type="button" data-sort="no" aria-pressed="false">馬番順</button><span>（大きい数字は☆穴用、青い数字は◎軸用の点数。馬をタップすると全部の材料）</span></div>
           <div class="horses">${horseRows(r.horses, "score")}</div></div></details>`;
     }).join("")}</div>`;
   app.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
@@ -329,7 +332,7 @@ async function kekka(date) {
     <section class="panel"><h2>レースごと</h2><div class="rres">${d.rows.map(r => `
       <div class="row"><div class="rno" style="align-self:start;text-align:center">${esc(r.venue)}${r.race_no}R</div><div>
         <div class="lab">◎ 軸馬（緑＝2着以内）</div><div>${(r.jiku || []).map(h => hl(h, "jiku")).join("<br>") || "<span class='muted'>-</span>"}</div>
-        <div class="lab">☆ 穴馬（緑＝3着以内）</div><div>${r.longs.map(h => hl(h, "long")).join("<br>") || "<span class='muted'>-</span>"}</div>
+        <div class="lab">☆ 穴馬（緑＝3着以内）</div><div>${r.longs.map(h => hl(h, "long")).join("<br>") || "<span class='muted'>-</span>"}${(r.longs2 || []).map(h => "<br><span class='muted'>☆候補</span> " + hl(h, "long")).join("")}</div>
         <div class="lab">危ない人気馬（緑＝4着以下で的中）</div><div>${r.dangers.map(h => hl(h, "danger")).join("<br>") || "<span class='muted'>-</span>"}</div>
         <div class="lab">1・2着の馬</div><div class="muted">${r.top.map(h => `${h.fin}着 ${esc(h.name)}（${h.pop ?? "-"}人気）`).join("<br>")}</div>
       </div></div>`).join("")}</div></section>
@@ -351,7 +354,7 @@ async function rules() {
   const pos = r => r.p.concat(r.j || []).some(p => p > 0);
   const plus = d.rules.filter(pos), minus = d.rules.filter(r => !pos(r));
   app.innerHTML = `<div class="note">全馬に同じ物差しを当て、当てはまる材料の点数を合計します。「／」で区切った点数は、説明の「／」の順に対応します。<br>
-      全馬に☆穴用と◎軸用の2通りの点数を付けます。◎軸馬：人気上位5頭の中で軸用の点数が一番高い馬。☆穴馬：6番人気以下で、穴用の点数がレース中3位以内（4点以上）。危ない人気馬：1〜3番人気で、点数の順位が人気より4つ以上低い、または減点の合計が-3以下。</div>
+      全馬に☆穴用と◎軸用の2通りの点数を付けます。◎軸馬：軸ランキング1位（軸用の点数が一番高い馬。人気は見ない）。☆穴馬：穴ランキング1位（6番人気以下の馬の中で穴用の点数が一番高い馬）。2位は☆候補。危ない人気馬：1〜3番人気で、点数の順位が人気より4つ以上低い、または減点の合計が-3以下。</div>
     <section class="panel"><h2 class="lbl-long">加点（＋）</h2><div class="scroll"><table class="rules">${head}<tbody>${plus.map(row).join("")}</tbody></table></div></section>
     <section class="panel"><h2 class="lbl-danger">減点（－）</h2><div class="scroll"><table class="rules">${head}<tbody>${minus.map(row).join("")}</tbody></table></div></section>
     <p class="foot">点数なし（参考として表示するだけ）：${esc(d.reference)}</p>`;
