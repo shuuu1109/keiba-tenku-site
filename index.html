@@ -178,6 +178,7 @@ const app = document.getElementById("app"), bar = document.getElementById("bar")
 const cache = {};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md = d => { const [y,m,dd] = d.split("-").map(Number); const w = new Date(y, m-1, dd).getDay(); return {md: `${m}/${dd}`, wd: WD[w]}; };
+const popOdds = h => `${h.pop ?? "-"}人気${h.odds != null ? "・" + Number(h.odds).toFixed(1) + "倍" : ""}`;
 const pct = (k, n) => n ? Math.round(k / n * 100) + "%" : "-";
 async function load(name) {
   if (!cache[name]) { const r = await fetch("data/" + name, {cache: "no-cache"}); if (!r.ok) throw new Error(name); cache[name] = await r.json(); }
@@ -317,7 +318,7 @@ async function kekka(date) {
   const hl = (h, kind) => {
     const good = h.fin != null && (kind === "jiku" ? h.fin <= 2 : kind === "long" ? h.fin <= 3 : h.fin >= 4);
     const cls = good ? "hit" : kind === "danger" ? "bad" : "";
-    return `${h.no ?? ""}番 ${esc(h.name)}（${h.pop ?? "-"}人気）→ <span class="${cls}">${h.fin ?? "-"}着</span>`;
+    return `${h.no ?? ""}番 ${esc(h.name)}（${popOdds(h)}）→ <span class="${cls}">${h.fin ?? "-"}着</span>`;
   };
   const base = E.n ? E.top3 / E.n : 0;
   app.innerHTML = `
@@ -334,7 +335,7 @@ async function kekka(date) {
         <div class="lab">◎ 軸馬（緑＝2着以内）</div><div>${(r.jiku || []).map(h => hl(h, "jiku")).join("<br>") || "<span class='muted'>-</span>"}</div>
         <div class="lab">☆ 穴馬（緑＝3着以内）</div><div>${r.longs.map(h => hl(h, "long")).join("<br>") || "<span class='muted'>-</span>"}${(r.longs2 || []).map(h => "<br><span class='muted'>☆候補</span> " + hl(h, "long")).join("")}</div>
         <div class="lab">危ない人気馬（緑＝4着以下で的中）</div><div>${r.dangers.map(h => hl(h, "danger")).join("<br>") || "<span class='muted'>-</span>"}</div>
-        <div class="lab">1・2着の馬</div><div class="muted">${r.top.map(h => `${h.fin}着 ${esc(h.name)}（${h.pop ?? "-"}人気）`).join("<br>")}</div>
+        <div class="lab">1・2着の馬</div><div class="muted">${r.top.map(h => `${h.fin}着 ${esc(h.name)}（${popOdds(h)}）`).join("<br>")}</div>
       </div></div>`).join("")}</div></section>
     <section class="panel"><h2>材料ごとの成績</h2>
       <div class="note">全馬の3着以内率は <b>${pct(E.top3, E.n)}</b>。加点の材料はこれより高く、減点の材料はこれより低ければ「○」（物差しとして働いている）。5頭未満は判断しません。</div>
