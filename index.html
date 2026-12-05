@@ -277,7 +277,7 @@ async function yoso(date) {
     <div class="tabs" role="group" aria-label="競馬場">${["すべて", ...venues].map((v, i) => `<button type="button" data-venue="${esc(v)}" aria-pressed="${i === 0}">${esc(v)}</button>`).join("")}</div>
     <div class="races">${races.map(r => {
       const ls = r.horses.filter(h => h.longshot), ds = r.horses.filter(h => h.danger), js = r.horses.filter(h => h.jiku), l2 = r.horses.filter(h => h.longshot2);
-      const cond = [r.start_time && r.start_time + "発走", `${r.surface || ""}${r.distance || ""}m`, r.race_class, `${r.horses.length}頭`].filter(Boolean).join("　");
+      const cond = [r.start_time && r.start_time + "発走", `${r.surface || ""}${r.distance || ""}m`, r.race_class, `${r.horses.length}頭`, r.track_condition && `馬場 ${r.track_condition}（見込み）`, r.meeting_day && `開催${r.meeting_day}日目`].filter(Boolean).join("　");
       const chips = r.skipped ? `<span class="chip none">${esc(r.skipped)}</span>`
         : [...js.map(h => `<span class="chip jiku">◎ ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`),
            ...ls.map(h => `<span class="chip long">☆ ${h.horse_no ?? ""} ${esc(h.name)}（${h.popularity}人気）</span>`),
