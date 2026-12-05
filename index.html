@@ -222,7 +222,7 @@ function jikuCard(h) {
   const jf = h.jiku_factors || [];
   const plus = jf.filter(f => f.p > 0).sort((a, b) => b.p - a.p), minus = jf.filter(f => f.p < 0).sort((a, b) => a.p - b.p);
   return `<div class="card jiku"><div class="who">◎ ${esc(no)}${esc(h.name)}</div>
-    <div class="meta">${pop}／${esc((h.jockey || "").replace(/ /g, ""))}／軸用 ${h.jiku_total > 0 ? "+" : ""}${h.jiku_total}点・レース中${h.jiku_rank}位</div>
+    <div class="meta">${pop}／${esc((h.jockey || "").replace(/ /g, ""))}／軸用 ${h.jiku_total > 0 ? "+" : ""}${h.jiku_total}点（レース中${h.jiku_rank}位）${({1: "＋人気の補正+4", 2: "＋人気の補正+3", 3: "＋人気の補正+2", 4: "＋人気の補正+1"})[h.popularity] || ""}</div>
     <h4 class="lbl-jiku">なぜ軸か</h4>${factorList(plus.slice(0, 4), "目立つ材料なし")}
     <h4 class="minus">気になる不安材料</h4>${factorList([...minus, ...notesOf(h)].slice(0, 3), "特になし")}</div>`;
 }
@@ -272,7 +272,7 @@ async function yoso(date) {
     <div class="sum">
       <section><h2 class="lbl-jiku">◎ 軸馬 ${jikus.length}頭</h2><ul>${jikus.map(li).join("") || "<li class='muted'>なし</li>"}</ul></section>
       <section><h2 class="lbl-long">☆ 穴馬 ${longs.length}頭</h2><ul>${longs.map(li).join("") || "<li class='muted'>なし</li>"}</ul></section>
-      <section><h2 class="lbl-danger">危ない人気馬 ${dangers.length}頭</h2><ul>${dangers.map(li).join("") || "<li class='muted'>なし</li>"}</ul></section>
+      <section><h2 class="lbl-danger">危ない人気馬（参考） ${dangers.length}頭</h2><ul>${dangers.map(li).join("") || "<li class='muted'>なし</li>"}</ul></section>
     </div>
     <div class="tabs" role="group" aria-label="競馬場">${["すべて", ...venues].map((v, i) => `<button type="button" data-venue="${esc(v)}" aria-pressed="${i === 0}">${esc(v)}</button>`).join("")}</div>
     <div class="races">${races.map(r => {
@@ -355,7 +355,7 @@ async function rules() {
   const pos = r => r.p.concat(r.j || []).some(p => p > 0);
   const plus = d.rules.filter(pos), minus = d.rules.filter(r => !pos(r));
   app.innerHTML = `<div class="note">全馬に同じ物差しを当て、当てはまる材料の点数を合計します。「／」で区切った点数は、説明の「／」の順に対応します。<br>
-      全馬に☆穴用と◎軸用の2通りの点数を付けます。◎軸馬：軸ランキング1位（軸用の点数が一番高い馬。人気は見ない）。☆穴馬：穴ランキング1位（6番人気以下の馬の中で穴用の点数が一番高い馬）。2位は☆候補。危ない人気馬：1〜3番人気なのに、軸用の点数（近走の中身）がレース中6位以下。</div>
+      全馬に☆穴用と◎軸用の2通りの点数を付けます。◎軸馬：軸用の点数（近走の中身）に人気の補正（1番人気+4〜4番人気+1）を足して一番高い馬。☆穴馬：穴ランキング1位（6番人気以下の馬の中で穴用の点数が一番高い馬）。2位は☆候補。危ない人気馬（参考）：1〜3番人気なのに、軸用の点数（近走の中身・人気の補正なし）がレース中8位以下。</div>
     <section class="panel"><h2 class="lbl-long">加点（＋）</h2><div class="scroll"><table class="rules">${head}<tbody>${plus.map(row).join("")}</tbody></table></div></section>
     <section class="panel"><h2 class="lbl-danger">減点（－）</h2><div class="scroll"><table class="rules">${head}<tbody>${minus.map(row).join("")}</tbody></table></div></section>
     <p class="foot">点数なし（参考として表示するだけ）：${esc(d.reference)}</p>`;
